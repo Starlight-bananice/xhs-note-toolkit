@@ -252,7 +252,17 @@ struct AppView: View {
                 TableColumn("收藏", value: \.collects).width(43)
                 TableColumn("评论", value: \.comments).width(43)
                 TableColumn("原始链接") { row in Text(row.original).lineLimit(1).help(row.original) }.width(min: 100, ideal: 160)
-                TableColumn("安卓分享链接") { row in Text(row.shareURL).lineLimit(1).foregroundColor(Palette.accent).help(row.shareURL) }.width(min: 120, ideal: 180)
+                TableColumn("安卓分享链接") { row in
+                    if let url = URL(string: row.shareURL), Links.official(url) {
+                        Link(destination: url) {
+                            Text(row.shareURL).underline().lineLimit(1).foregroundColor(Palette.accent)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("在默认浏览器中打开\n\(row.shareURL)")
+                    } else {
+                        Text(row.shareURL).lineLimit(1).help(row.shareURL)
+                    }
+                }.width(min: 120, ideal: 180)
                 TableColumn("说明") { row in Text(row.detail).lineLimit(1).foregroundColor(Palette.muted).help(row.detail) }.width(min: 90, ideal: 140)
             }.font(.system(size: 10)).frame(minHeight: 150, maxHeight: .infinity)
                 .overlay {
